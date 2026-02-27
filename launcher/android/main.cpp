@@ -12,6 +12,10 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#ifdef _DIII4A //karin: Q3E
+#include "main.inc"
+#else
+
 #include <stdio.h>
 #include <string.h>
 #include <dlfcn.h>
@@ -136,3 +140,4 @@ DLL_EXPORT int LauncherMainAndroid( int argc, char **argv )
 
 	return LauncherMain(iLastArgs, LauncherArgv);
 }
+#endif

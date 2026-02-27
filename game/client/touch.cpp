@@ -23,10 +23,14 @@ extern ConVar default_fov;
 
 extern IMatSystemSurface *g_pMatSystemSurface;
 
+#ifdef _DIII4A //karin: disable built-in touch
+#define TOUCH_DEFAULT "0"
+#else
 #ifdef ANDROID
 #define TOUCH_DEFAULT "1"
 #else
 #define TOUCH_DEFAULT "0"
+#endif
 #endif
 
 extern ConVar sensitivity;
@@ -35,7 +39,11 @@ extern ConVar sensitivity;
 #define MIN_ALPHA_IN_CUTSCENE 20
 
 ConVar touch_enable( "touch_enable", TOUCH_DEFAULT, FCVAR_ARCHIVE );
+#ifdef _DIII4A //karin: disable built-in touch
+ConVar touch_draw( "touch_draw", TOUCH_DEFAULT, FCVAR_ARCHIVE );
+#else
 ConVar touch_draw( "touch_draw", "1", FCVAR_ARCHIVE );
+#endif
 ConVar touch_filter( "touch_filter", "0", FCVAR_ARCHIVE );
 ConVar touch_forwardzone( "touch_forwardzone", "0.06", FCVAR_ARCHIVE, "forward touch zone" );
 ConVar touch_sidezone( "touch_sidezone", "0.06", FCVAR_ARCHIVE, "side touch zone" );
@@ -649,7 +657,9 @@ void CTouchControls::Frame()
 	else
 		m_bCutScene = false;
 
+#if !defined(_DIII4A) //karin: disable built-in touch
 	if( touch_enable.GetBool() && touch_draw.GetBool() && !enginevgui->IsGameUIVisible() ) Paint();
+#endif
 }
 
 void CTouchControls::Paint()
@@ -926,6 +936,7 @@ CTouchButton *CTouchControls::FindButton( const char *name )
 
 void CTouchControls::ProcessEvent(touch_event_t *ev)
 {
+#if !defined(_DIII4A) //karin: disable built-in touch
 	if( !touch_enable.GetBool() )
 		return;
 
@@ -939,6 +950,7 @@ void CTouchControls::ProcessEvent(touch_event_t *ev)
 		FingerMotion( ev );
 	else
 		FingerPress( ev );
+#endif
 }
 
 void CTouchControls::EditEvent(touch_event_t *ev)

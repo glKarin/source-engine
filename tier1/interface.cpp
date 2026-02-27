@@ -145,6 +145,12 @@ static void *Sys_GetProcAddress( const char *pModuleName, const char *pName )
 	return (void *)dlsym( (void *)hModule, pName );
 #endif
 }
+#ifdef _DIII4A //karin: export Sys_GetProcAddress
+void *Q3E_GetProcAddress( HMODULE hModule, const char *pName )
+{
+	return (void *)dlsym( (void *)hModule, pName );
+}
+#endif
 
 #if !defined(LINUX)
 static void *Sys_GetProcAddress( HMODULE hModule, const char *pName )
@@ -324,6 +330,19 @@ CSysModule *Sys_LoadModule( const char *pModuleName, Sys_Flags flags /* = SYS_NO
 	char szModuleName[1024] = { 0 };
 #endif
 	HMODULE hDLL = NULL;
+#ifdef _DIII4A //karin: add source_ prefix to dll
+	char sourceModuleName[1024] = { 0 };
+    if(!strchr(pModuleName, '/') && !strchr(pModuleName, '\\'))
+    {
+        const char *offset = pModuleName;
+        if(!strncmp(offset, "lib", 3)) // not starts with lib
+            offset += 3;
+        if(!strncmp(offset, "source_", 7)) // not starts with source_
+            offset += 7;
+		Q_snprintf( sourceModuleName, sizeof(sourceModuleName), "libsource_%s", offset );
+        pModuleName = sourceModuleName;
+    }
+#endif
 
 	if ( !Q_IsAbsolutePath( pModuleName ) )
 	{
@@ -360,6 +379,9 @@ CSysModule *Sys_LoadModule( const char *pModuleName, Sys_Flags flags /* = SYS_NO
 				Error("Can't find mod library %s\n", szAbsoluteModuleName);
 		}
 
+#ifdef _DIII4A //karin: check exists if using absolution path
+        if(libPath && libPath[0])
+#endif
 		if( !foundLibraryWithPrefix( szAbsoluteModuleName, sizeof(szAbsoluteModuleName), libPath, pModuleName ) )
 		{
 			Warning("Can't find module - %s\n", pModuleName);
@@ -404,6 +426,9 @@ CSysModule *Sys_LoadModule( const char *pModuleName, Sys_Flags flags /* = SYS_NO
 	{
 		// full path failed, let LoadLibrary() try to search the PATH now
 		hDLL = Sys_LoadLibrary( pModuleName, flags );
+#ifdef _DIII4A //karin: print dll path
+        printf("Load library: %s -> %p\n", pModuleName, hDLL);
+#endif
 #if defined( _DEBUG )
 		if ( !hDLL )
 		{

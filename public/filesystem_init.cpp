@@ -1148,6 +1148,12 @@ FSReturnCode_t FileSystem_GetFileSystemDLLName( char *pFileSystemDLL, int nMaxLe
 		return SetupFileSystemError( false, FS_INVALID_PARAMETERS, "FileSystem_GetExecutableDir failed." );
 
 	// Assume we'll use local files
+#ifdef _DIII4A //karin: add source_ prefix on dll
+    if(executablePath && executablePath[0])
+	    Q_snprintf( pFileSystemDLL, nMaxLen, "%s%clibsource_filesystem_stdio" DLL_EXT_STRING, executablePath, CORRECT_PATH_SEPARATOR );
+    else
+	    Q_snprintf( pFileSystemDLL, nMaxLen, "libsource_filesystem_stdio" DLL_EXT_STRING );
+#else
 	Q_snprintf( pFileSystemDLL, nMaxLen, "%s%clibfilesystem_stdio" DLL_EXT_STRING, executablePath, CORRECT_PATH_SEPARATOR );
 
 	#if !defined( _X360 )
@@ -1165,6 +1171,7 @@ FSReturnCode_t FileSystem_GetFileSystemDLLName( char *pFileSystemDLL, int nMaxLe
 			Q_snprintf( pFileSystemDLL, nMaxLen, "%s%cfilesystem_stdio" DLL_EXT_STRING, executablePath, CORRECT_PATH_SEPARATOR );
 		}
 	#endif
+#endif
 
 #endif
 

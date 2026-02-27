@@ -103,6 +103,10 @@
 #include "tier0/memdbgon.h"
 #include "tier0/memalloc.h"
 
+#ifdef _DIII4A //karin: Q3E interactive
+#include "engine_main.inc"
+#endif
+
 //-----------------------------------------------------------------------------
 // Globals
 //-----------------------------------------------------------------------------
@@ -1505,6 +1509,13 @@ bool CEngineAPI::MainLoop()
 	// Main message pump
 	while ( true )
 	{
+#ifdef _DIII4A //karin: Q3E loop hack
+		if(!Q3E_Engine_IsRunning())
+        {
+            StopGProfiler();
+            return true;
+        }
+#endif
 		// Pump messages unless someone wants to quit
 		if ( eng->GetQuitting() != IEngine::QUIT_NOTQUITTING )
 		{
@@ -1515,6 +1526,12 @@ bool CEngineAPI::MainLoop()
 				return true;
 			return false;
 		}
+#ifdef _DIII4A //karin: Q3E loop hack
+		Q3E_Engine_CheckGLInitialized();
+		Q3E_Engine_PullEvents();
+		Q3E_Engine_AnalogEvent();
+		Q3E_Engine_SyncState();
+#endif
 
 		// Pump the message loop
 		if ( !InEditMode() )

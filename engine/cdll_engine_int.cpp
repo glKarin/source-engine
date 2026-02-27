@@ -1724,7 +1724,14 @@ bool ClientDLL_Load()
 		Host_AllowLoadModule( "client.dll","GAMEBIN", true );
 	}
 
+#ifdef _DIII4A //karin: append mod suffix to client dll
+	extern const char * Q3E_Engine_GetClientDLL(char *client_dll, int length);
+    char client_dll[1024] = { 0 };
+    Q3E_Engine_GetClientDLL(client_dll, sizeof(client_dll));
+	g_ClientDLLModule = g_pFileSystem->LoadModule( client_dll, "GAMEBIN", false );
+#else
 	g_ClientDLLModule = g_pFileSystem->LoadModule( "client", "GAMEBIN", false );
+#endif
 	if ( g_ClientDLLModule )
 	{
 		g_ClientFactory = Sys_GetFactory( g_ClientDLLModule );
@@ -1747,6 +1754,10 @@ bool ClientDLL_Load()
 					Msg( "client.dll is not VR-compatible.\n" );
 				}
 			}
+#ifdef _DIII4A //karin: set callback to client
+			extern void Q3E_Engine_SetupClientInteraction();
+			Q3E_Engine_SetupClientInteraction();
+#endif
 		}
 		else
 		{

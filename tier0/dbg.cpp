@@ -93,6 +93,14 @@ void CDbgLogger::Disable()
 	}
 }
 
+#ifdef _DIII4A //karin: output log to stdout
+#define _fprintf(f, ...) do { \
+	fprintf(f, __VA_ARGS__); \
+	printf(__VA_ARGS__); \
+} while(0);
+#else
+#define _fprintf fprintf
+#endif
 void CDbgLogger::Init(const char *logfile)
 {
 	time_t timeCur;
@@ -110,16 +118,16 @@ void CDbgLogger::Init(const char *logfile)
 	if( file )
 	{
 #ifdef GIT_COMMIT_HASH
-		fprintf(file, ">>> Engine(arch:%s commit:" GIT_COMMIT_HASH ") started at %s\n", GetProcessorArchName(), szTime);
+		_fprintf(file, ">>> Engine(arch:%s commit:" GIT_COMMIT_HASH ") started at %s\n", GetProcessorArchName(), szTime);
 #else
-		fprintf(file, ">>> Engine(arch:%s) started at %s\n", GetProcessorArchName(), szTime);
+		_fprintf(file, ">>> Engine(arch:%s) started at %s\n", GetProcessorArchName(), szTime);
 #endif
 
 #ifdef GNUC
-		fprintf(file, "Compiler version: %s\n", __VERSION__);
+		_fprintf(file, "Compiler version: %s\n", __VERSION__);
 #endif
-		fprintf(file, "Compiler CFLAGS: %s\n", WAF_CFLAGS);
-		fprintf(file, "Compiler LDFLAGS: %s\n", WAF_LDFLAGS);
+		_fprintf(file, "Compiler CFLAGS: %s\n", WAF_CFLAGS);
+		_fprintf(file, "Compiler LDFLAGS: %s\n", WAF_LDFLAGS);
 		fflush(file);
 
 		for( int i = 0; i < iMsg; i++ )
@@ -151,7 +159,7 @@ CDbgLogger::~CDbgLogger()
 	Plat_gmtime( &timeCur, &tmStruct );
 	Plat_ctime( &timeCur, szTime, sizeof(szTime) );
 
-	fprintf(file, "\n>>> Engine closed at %s\n", szTime);
+	_fprintf(file, "\n>>> Engine closed at %s\n", szTime);
 	fclose(file);
 }
 
@@ -164,8 +172,8 @@ void CDbgLogger::Write(const char *data)
 
 	if( file )
 	{
-		fprintf(file, "[%.4f] ", Plat_FloatTime() - flStartTime);
-		fprintf(file, "%s", data);
+		_fprintf(file, "[%.4f] ", Plat_FloatTime() - flStartTime);
+		_fprintf(file, "%s", data);
 		fflush(file);
 	}
 	else if( iMsg < MAX_MSGS )
@@ -1062,13 +1070,16 @@ void COM_TimestampedLog( char const *fmt, ... )
 			}
 
 			FILE* fp = fopen( "timestamped.log", "at+" );
-			fprintf( fp, "%8.4f / %8.4f:  %s\n", curStamp, curStamp - s_LastStamp, string );
+			_fprintf( fp, "%8.4f / %8.4f:  %s\n", curStamp, curStamp - s_LastStamp, string );
 			fclose( fp );
 		}
 	}
 
 	s_LastStamp = curStamp;
 }
+#ifdef _DIII4A //karin: output log to stdout
+#undef _fprintf
+#endif
 
 //-----------------------------------------------------------------------------
 // Sets an assert failed notify handler

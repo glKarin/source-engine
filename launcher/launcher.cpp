@@ -96,6 +96,10 @@ int MessageBox( HWND hWnd, const char *message, const char *header, unsigned uTy
 #if defined( USE_SDL )
 extern void* CreateSDLMgr();
 #endif
+#ifdef _DIII4A //karin: engine pipeline function
+extern bool q3e_initialized;
+extern void Q3E_SetupEngineInteraction(HMODULE handle);
+#endif
 
 //-----------------------------------------------------------------------------
 // Modules...
@@ -686,12 +690,23 @@ bool CSourceAppSystemGroup::Create()
 	};
 
 #if defined( USE_SDL )
+#ifdef _DIII4A //karin: setup special GL config
+    extern void Q3E_SetGLConfig(int format, int depth, int msaa);
+	extern int gl_format;
+	extern int gl_depth_bits;
+	extern int gl_msaa;
+	Q3E_SetGLConfig(gl_format, gl_depth_bits, gl_msaa);
+#endif
 	AddSystem( (IAppSystem *)CreateSDLMgr(), SDLMGR_INTERFACE_VERSION );
 #endif
 
 	if ( !AddSystems( appSystems ) ) 
 		return false;
-	
+
+#ifdef _DIII4A //karin: get dll handle
+	HMODULE handle = GetModuleHandle("engine" DLL_EXT_STRING);
+	Q3E_SetupEngineInteraction(handle);
+#endif
 	// This will be NULL for games that don't support VR. That's ok. Just don't load the DLL
 	AppModule_t sourceVRModule = LoadModule( "sourcevr" DLL_EXT_STRING );
 	if( sourceVRModule != APP_MODULE_INVALID )
@@ -762,6 +777,9 @@ bool CSourceAppSystemGroup::Create()
 	double elapsed = Plat_FloatTime() - st;
 	COM_TimestampedLog( "LoadAppSystems:  Took %.4f secs to load libraries and get factories.", (float)elapsed );
 
+#ifdef _DIII4A //karin: mark initialized
+	q3e_initialized = true;
+#endif
 	return true;
 }
 

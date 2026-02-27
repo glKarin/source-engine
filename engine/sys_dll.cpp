@@ -1251,7 +1251,14 @@ void LoadEntityDLLs( const char *szBaseDir, bool bIsServerOnly )
 	modinfo->deleteThis();
 	
 	// Load the game .dll
+#ifdef _DIII4A //karin: append mod suffix to server dll
+	extern const char * Q3E_Engine_GetServerDLL(char *server_dll, int length);
+    char server_dll[1024] = { 0 };
+    Q3E_Engine_GetServerDLL(server_dll, sizeof(server_dll));
+	LoadThisDll( server_dll, bIsServerOnly );
+#else
 	LoadThisDll( "server" DLL_EXT_STRING, bIsServerOnly );
+#endif
 
 	if ( serverGameDLL )
 	{

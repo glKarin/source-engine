@@ -36,6 +36,12 @@
 #include <sys/cdefs.h>
 #include <sys/types.h>
 
+#ifdef _DIII4A //karin: my iconv lib
+#define iconv_open libiconv_open
+#define iconv_close libiconv_close
+#define iconv libiconv
+#endif
+
 __BEGIN_DECLS
 
 /* If we just use void* in the typedef, the compiler exposes that in error messages. */

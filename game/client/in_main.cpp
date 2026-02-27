@@ -146,6 +146,10 @@ static  kbutton_t   in_grenade2;
 static	kbutton_t	in_attack3;
 kbutton_t	in_ducktoggle;
 
+#ifdef _DIII4A //karin: Q3E hack
+#include "client_main.inc"
+#endif
+
 /*
 ===========
 IN_CenterView_f
@@ -820,6 +824,9 @@ void CInput::ComputeSideMove( CUserCmd *cmd )
 			+ -ideal_sin*KeyState(&in_forward);
 
 		cmd->sidemove += cl_sidespeed.GetFloat() * movement;
+#ifdef _DIII4A
+		Q3E_AnalogForwardMove2(cmd->sidemove, ideal_sin, ideal_cos);
+#endif
 
 		return;
 	}
@@ -834,6 +841,9 @@ void CInput::ComputeSideMove( CUserCmd *cmd )
 	// Otherwise, check strafe keys
 	cmd->sidemove += cl_sidespeed.GetFloat() * KeyState (&in_moveright);
 	cmd->sidemove -= cl_sidespeed.GetFloat() * KeyState (&in_moveleft);
+#ifdef _DIII4A
+	Q3E_AnalogSideMove3(cmd->sidemove);
+#endif
 }
 
 /*
@@ -866,6 +876,9 @@ void CInput::ComputeForwardMove( CUserCmd *cmd )
 			|| KeyState(&in_moveleft);
 
 		cmd->forwardmove += cl_forwardspeed.GetFloat() * movement;
+#ifdef _DIII4A
+		Q3E_AnalogForwardMove1(cmd->forwardmove);
+#endif
 
 		return;
 	}
@@ -883,6 +896,9 @@ void CInput::ComputeForwardMove( CUserCmd *cmd )
 			+ -ideal_sin*KeyState(&in_moveleft);
 
 		cmd->forwardmove += cl_forwardspeed.GetFloat() * movement;
+#ifdef _DIII4A
+		Q3E_AnalogForwardMove2(cmd->forwardmove, ideal_sin, ideal_cos);
+#endif
 
 		return;
 	}
@@ -891,7 +907,10 @@ void CInput::ComputeForwardMove( CUserCmd *cmd )
 	{	
 		cmd->forwardmove += cl_forwardspeed.GetFloat() * KeyState (&in_forward);
 		cmd->forwardmove -= cl_backspeed.GetFloat() * KeyState (&in_back);
-	}	
+	}
+#ifdef _DIII4A
+	Q3E_AnalogForwardMove3(cmd->forwardmove);
+#endif
 }
 
 /*
@@ -1472,6 +1491,9 @@ int CInput::GetButtonBits( int bResetState )
 	CalcButtonBits( bits, IN_GRENADE1, s_ClearInputState, &in_grenade1, bResetState );
 	CalcButtonBits( bits, IN_GRENADE2, s_ClearInputState, &in_grenade2, bResetState );
 	CalcButtonBits( bits, IN_ATTACK3, s_ClearInputState, &in_attack3, bResetState );
+#ifdef _DIII4A //karin: analog move on ladder
+	Q3E_AnalogMoveButtonBit(bits, bResetState);
+#endif
 
 	if ( KeyState(&in_ducktoggle) )
 	{
